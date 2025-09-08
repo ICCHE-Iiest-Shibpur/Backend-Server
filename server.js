@@ -29,18 +29,27 @@ const app = express();
 PORT = process.env.PORT || 7001;
 connectDB();
 
-app.use(cors({
-  origin:process.env.FRONTEND_URL,  
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],  
-  allowedHeaders: ['Content-Type', 'Authorization'],  
-  credentials:true                                                 
-}));
+const allowedOrigins = [process.env.FRONTEND_URL_1,process.env.FRONTEND_URL_2,process.env.FRONTEND_URL_3,process.env.FRONTEND_URL_4,process.env.FRONTEND_URL_5];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS: " + origin));
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
 app.use(express.json());
 app.use(cookieParser());
 app.use(logRequest);
-
-
+app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/admin',adminsRoute);
 app.use('/api/students',studentRoute);
